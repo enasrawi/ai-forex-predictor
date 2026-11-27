@@ -1,20 +1,12 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1220"><link rel="manifest" href="/static/manifest.json">
 <link rel="icon" href="/static/icon.svg"><link rel="stylesheet" href="/static/style.css">
-<title>EUR/USD AI Forex Predictor</title>
-</head>
-<body>
-<header><div class="brand"><span class="logo">FX</span><div><h1>EUR/USD AI Predictor</h1><p>Market signals · Experimental forecasts</p></div></div><button id="notify">Enable alerts</button></header>
-<main>
-<section class="hero"><div><span class="eyebrow">LIVE MARKET LAB</span><h2>EUR/USD outlook</h2><p>Model-generated short-term projections using recent market data.</p></div><div class="status"><i></i> Data connection on demand</div></section>
-<section class="controls panel"><label>Currency pair<select id="pair"><option selected>EUR/USD</option></select></label><label>Forecast horizon<select id="horizon"><option>15m</option><option>30m</option><option>1h</option></select></label><button id="run">Generate forecast <span>↗</span></button></section>
-<section id="result" class="panel result"><div class="placeholder"><div class="pulse">✦</div><h3>Ready to analyse</h3><p>Choose a forecast horizon, then generate an EUR/USD forecast.</p></div></section>
-<section class="panel info"><h3>How to read the forecast</h3><p>The model estimates a possible direction and price based on recent five-minute EUR/USD candles. It is an experimental statistical estimate, not a guaranteed prediction.</p></section>
-<section class="warning">Risk notice: Forex trading involves substantial risk. Data may be delayed, incomplete or unavailable. This tool is for education only and is not financial advice.</section>
-</main>
-<footer>EUR/USD AI Forex Predictor <span>Prototype · v1.1</span></footer>
-<script src="/static/app.js"></script>
-</body></html>
+<title>EUR/USD Pocket Option Signal Lab</title></head><body>
+<header><div class="brand"><span class="logo">FX</span><div><h1>EUR/USD Signal Lab</h1><p>Technical signals · Manual demo testing</p></div></div><button id="notify">Enable alerts</button></header>
+<main><section class="hero"><div><span class="eyebrow">SIGNAL ENGINE · V1.0</span><h2>EUR/USD analysis</h2><p>One-minute candle analysis. CALL/PUT only when several rules align.</p></div><div class="status"><i></i> Data requested on demand</div></section>
+<section class="controls panel"><label>Asset<select id="pair"><option selected>EUR/USD</option></select></label><label>Analysis timeframe<select id="timeframe"><option selected>1 minute</option></select></label><button id="run">Analyse EUR/USD <span>↗</span></button></section>
+<section id="result" class="panel result"><div class="placeholder"><div class="pulse">✦</div><h3>Ready to analyse</h3><p>Press Analyse EUR/USD to check for a possible signal.</p></div></section>
+<section class="panel info"><h3>Strategy rules</h3><p>EMA 9/21 trend, MACD momentum, RSI confirmation, bullish/bearish candle pattern and recent support/resistance. A signal requires at least 4 of 5 checks. Otherwise the bot returns NO TRADE. This rule score is not a probability of winning.</p></section>
+<section class="warning">Demo testing only. This app does not place trades or connect to your Pocket Option account. Free Yahoo Finance data can be delayed, incomplete or rate-limited and may differ from Pocket Option's quote. Verify the live platform price yourself. Binary options are high risk; no signal guarantees a result. No Martingale.</section></main>
+<footer>EUR/USD Signal Lab <span>Prototype · v1.0</span></footer><script src="/static/app.js"></script></body></html>
