@@ -1,1 +1,34 @@
-const $=s=>document.querySelector(s);const run=$("#run"),result=$("#result");function money(v,p){return new Intl.NumberFormat("en-US",{minimumFractionDigits:p>100?3:5,maximumFractionDigits:p>100?3:5}).format(v)}run.addEventListener("click",async()=>{run.disabled=true;run.textContent="Analysing…";result.innerHTML='<div class="placeholder"><div class="pulse">✦</div><h3>Analysing recent candles</h3><p>Fetching market data and running the model…</p></div>';try{const pair=$("#pair").value,horizon=$("#horizon").value;const res=await fetch('/api/predict?pair='+encodeURIComponent(pair)+'&horizon='+horizon);const body=await res.text();let d;try{d=JSON.parse(body)}catch{throw new Error("The forecast server returned an invalid response. It may be restarting; please wait a minute and retry.")}if(!res.ok||d.error||d.detail)throw new Error(d.detail||d.error||"Forecast request failed. Please try again.");const cls=d.direction.toLowerCase();result.innerHTML='<div class="forecast-top"><div><small style="color:var(--muted)">'+d.pair+' · '+d.horizon+' outlook</small><div class="direction '+cls+'">'+d.direction+'</div></div><div style="text-align:right"><small style="color:var(--muted)">Modelled change</small><div class="direction '+cls+'">'+(d.change_pct>=0?'+':'')+d.change_pct.toFixed(4)+'%</div></div></div><div class="price-grid"><div class="metric"><small>Latest price</small><strong>'+money(d.price,d.price)+'</strong></div><div class="metric"><small>Estimated price</small><strong>'+money(d.predicted_price,d.price)+'</strong></div><div class="metric"><small>Data points</small><strong>'+d.observations+'</strong></div></div><p style="color:var(--muted);font-size:11px;margin:18px 0 0">Latest candle: '+new Date(d.data_time).toLocaleString()+(d.cached_data?' · using recently cached market data':'')+'</p>';}catch(e){result.innerHTML='<div class="placeholder"><h3>Forecast unavailable</h3><p>'+e.message+'</p><p>Free market data can be delayed or temporarily rate-limited. Please wait a little before retrying.</p></div>';}finally{run.disabled=false;run.innerHTML='Generate forecast <span>↗</span>'}});$("#notify").addEventListener("click",async()=>{if(!("Notification"in window)){alert("Notifications are not supported by this browser.");return}const p=await Notification.requestPermission();alert(p==="granted"?"Notifications enabled for this browser. This prototype does not yet send background push alerts.":"Notification permission was not granted.")});if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/static/sw.js").catch(()=>{}));
+const $=s=>document.querySelector(s);
+const run=$("#run"), result=$("#result");
+let lastSignal=null;
+const fmt=v=>Number(v).toFixed(5);
+function render(d){
+  const signal=d.signal;
+  const cls=signal==="CALL"?"up":signal==="PUT"?"down":"sideways";
+  const checks=Object.entries(d.checks||{}).map(([k,v])=>'<div class="metric"><small>'+k+'</small><strong class="'+(v?'up':'down')+'">'+(v?'Confirmed':'Not confirmed')+'</strong></div>').join("");
+  result.innerHTML='<div class="forecast-top"><div><small style="color:var(--muted)">EUR/USD · 1-minute candles</small><div class="direction '+cls+'">'+signal+'</div></div><div style="text-align:right"><small style="color:var(--muted)">Rule confirmations</small><div class="direction">'+d.score+'/'+d.max_score+'</div></div></div>'+
+  '<div class="price-grid"><div class="metric"><small>Latest data price</small><strong>'+fmt(d.price)+'</strong></div><div class="metric"><small>RSI (14)</small><strong>'+d.rsi+'</strong></div><div class="metric"><small>EMA 9 / EMA 21</small><strong>'+(d.ema9>d.ema21?'Bullish':'Bearish')+'</strong></div><div class="metric"><small>Support (30 bars)</small><strong>'+fmt(d.support)+'</strong></div><div class="metric"><small>Resistance (30 bars)</small><strong>'+fmt(d.resistance)+'</strong></div></div>'+
+  '<div class="price-grid">'+checks+'</div><p style="color:var(--muted);font-size:11px;margin-top:18px">Last candle: '+new Date(d.candle_time).toLocaleString()+' · '+d.data_source+(d.cached_data?' · cached data':'')+'</p><p style="color:var(--muted)">'+d.reason+'</p>';
+  if(signal!=="NO TRADE" && signal!==lastSignal && "Notification" in window && Notification.permission==="granted"){
+    new Notification("EUR/USD signal: "+signal,{body:"Rule confirmations: "+d.score+"/5. Verify price and timing manually."});
+  }
+  lastSignal=signal;
+}
+run.addEventListener("click",async()=>{
+  run.disabled=true;run.textContent="Analysing…";
+  result.innerHTML='<div class="placeholder"><div class="pulse">✦</div><h3>Checking EUR/USD</h3><p>Loading one-minute candles and validating technical conditions…</p></div>';
+  try{
+    const res=await fetch("/api/signal",{cache:"no-store"});
+    const body=await res.json();
+    if(!res.ok)throw new Error(body.detail||"Signal service unavailable.");
+    render(body);
+  }catch(e){
+    result.innerHTML='<div class="placeholder"><h3>Analysis unavailable</h3><p>'+e.message+'</p><p>Free data may be delayed or rate-limited. Please wait before retrying.</p></div>';
+  }finally{run.disabled=false;run.innerHTML='Analyse EUR/USD <span>↗</span>';}
+});
+$("#notify").addEventListener("click",async()=>{
+  if(!("Notification" in window)){alert("Notifications are not supported by this browser.");return;}
+  const p=await Notification.requestPermission();
+  alert(p==="granted"?"Browser notifications enabled. Keep the app open to receive alerts.":"Notification permission was not granted.");
+});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/static/sw.js").catch(()=>{}));
